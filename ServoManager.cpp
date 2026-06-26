@@ -1,5 +1,9 @@
+/**
+ * @file ServoManager.cpp
+ * @brief Implementation of the Servo and ServoManager classes.
+ */
+
 #include "ServoManager.hpp"
-#include "Panic.h"
 #include "driver/mcpwm_cmpr.h"
 
 Servo::Servo(mcpwm_cmpr_handle_t cmp, uint16_t max_angle, uint32_t min_tick,
@@ -15,7 +19,7 @@ void Servo::set_angle(float angle) {
     angle = 0.0f;
   }
 
-  ERR_CHECK(mcpwm_comparator_set_compare_value(
+  ESP_ERROR_CHECK(mcpwm_comparator_set_compare_value(
       this->cmp, this->min_tick + (uint32_t)(angle * this->scale)));
 };
 
@@ -35,7 +39,7 @@ Servo *ServoManager::create_servo(gpio_num_t PWM, uint16_t max_angle,
       new Servo(create_pwm(PWM), max_angle, min_ticks, max_ticks);
 
   push_node(&this->last_serv, new_servo);
-
   this->total_mcpwm++;
+
   return new_servo;
 };

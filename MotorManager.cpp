@@ -1,5 +1,9 @@
+/**
+ * @file MotorManager.cpp
+ * @brief Implementation of the Motor and MotorManager classes.
+ */
+
 #include "MotorManager.hpp"
-#include "Panic.h"
 #include "driver/gpio.h"
 #include "driver/mcpwm_cmpr.h"
 #include "freertos/FreeRTOS.h"
@@ -12,18 +16,17 @@ Motor::Motor(mcpwm_cmpr_handle_t cmp, gpio_num_t A, gpio_num_t B, double scale)
 };
 
 void Motor::set_direction(int16_t direction) {
-
   this->set_speed(direction);
   this->set_polarity(direction);
 };
 
 void Motor::set_speed(int16_t direction) {
   if (direction == 0) {
-    ERR_CHECK(mcpwm_comparator_set_compare_value(this->cmp, 0));
+    ESP_ERROR_CHECK(mcpwm_comparator_set_compare_value(this->cmp, 0));
     return;
   }
 
-  ERR_CHECK(mcpwm_comparator_set_compare_value(
+  ESP_ERROR_CHECK(mcpwm_comparator_set_compare_value(
       this->cmp, (uint32_t)((float)abs(direction) * this->scale)));
 }
 
@@ -32,18 +35,20 @@ void Motor::set_polarity(int16_t direction) {
   if (this->polarity == current_polarity) {
     return;
   }
+
   if ((this->polarity == 1 && current_polarity == -1) ||
       (this->polarity == -1 && current_polarity == 1)) {
 
-    ERR_CHECK(mcpwm_comparator_set_compare_value(this->cmp, 0));
+    ESP_ERROR_CHECK(mcpwm_comparator_set_compare_value(this->cmp, 0));
 
     gpio_set_level(this->A, 1);
     gpio_set_level(this->B, 1);
 
-    vTaskDelay(pdMS_TO_TICKS(10));
+    vTaskDelay(pdMS_TO_TICKS(10)); // Dead-time brake delay
   }
 
   this->polarity = current_polarity;
+
   if (direction == 0) {
     gpio_set_level(this->A, 1); // Short brake
     gpio_set_level(this->B, 1); // Short brake

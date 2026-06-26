@@ -1,0 +1,3 @@
+version: "1.0.0"
+description: "PWM, Servo, and Motor management component"
+url: "https://github.com/Abhinaya-Restek-UNY/esp_PWMManager" # Optional
