@@ -25,7 +25,7 @@ protected:
    * @param max_tick Timer tick equivalent to the maximum pulse width.
    */
   Servo(mcpwm_cmpr_handle_t cmp, uint16_t max_angle, uint32_t min_tick,
-        uint32_t max_tick);
+        uint32_t max_tick, bool reversed);
 
 public:
   /**
@@ -37,6 +37,7 @@ public:
   uint16_t max_angle = 0; ///< Maximum rotational range of the servo in degrees.
 
 private:
+  bool is_reversed = false;
   mcpwm_cmpr_handle_t cmp; ///< Comparator handle for PWM control.
   double scale = 0;        ///< Modifier used to map degrees to timer ticks.
   uint32_t min_tick = 0;   ///< Base tick offset for 0 degrees.
@@ -62,7 +63,7 @@ public:
    * are exceeded.
    */
   Servo *create_servo(gpio_num_t PWM, uint16_t max_angle, float min_pulse_ms,
-                      float max_pulse_ms);
+                      float max_pulse_ms, bool reversed = false);
 
 private:
   ll<Servo> *last_serv =
